@@ -93,6 +93,26 @@ dialog h2{font-size:1.4rem}
 .disc{color:var(--blue-d);font-weight:600}
 .an{font-size:.88rem;color:#3d4a45;background:#eef1ef;border-left:2px solid var(--blue);padding:6px 10px;margin-top:8px}
 .an b{font-family:Jost,sans-serif;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-d);display:block;font-weight:500}
+#printout{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  #login,#app,dialog,#toast{display:none!important}
+  #printout{display:block;font-family:"Open Sans",Arial,sans-serif;color:#000;font-size:10.5pt}
+  #printout h1{font-family:Jost,Arial,sans-serif;font-size:18pt;margin:0 0 2mm}
+  #printout .sub{color:#444;margin-bottom:4mm}
+  #printout .tot{display:flex;gap:8mm;margin:0 0 5mm;padding:3mm 0;border-top:1px solid #000;border-bottom:1px solid #000}
+  #printout .tot b{font-size:12pt}
+  #printout table{width:100%;border-collapse:collapse}
+  #printout th{text-align:left;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #000;padding:2mm 1.5mm}
+  #printout td{border-bottom:1px solid #bbb;padding:2.2mm 1.5mm;vertical-align:top}
+  #printout tr{page-break-inside:avoid}
+  #printout .chk{width:7mm;height:7mm;border:1.5px solid #000;display:inline-block}
+  #printout .paid{font-weight:700}
+  #printout .unpaid{font-weight:700;text-decoration:underline}
+  #printout .n{font-size:9pt;color:#222}
+  #printout .foot{margin-top:5mm;font-size:8.5pt;color:#555}
+}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:.3s;z-index:20}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -138,7 +158,7 @@ dialog h2{font-size:1.4rem}
     <!-- BOOKINGS -->
     <section class="view" id="v-bookings">
       <label class="f" for="evsel">Event</label>
-      <select id="evsel"></select>
+      <div style="display:flex;gap:8px"><select id="evsel" style="flex:1"></select><button class="btn o sm" id="printBtn" type="button" style="min-height:46px">Print guest list</button></div>
       <div class="stats" id="stats"></div>
       <div class="bar"><i id="bar"></i></div>
       <div class="barl" id="barl"></div>
@@ -455,6 +475,28 @@ $('bdel').addEventListener('click',function(){
     call('adminDeleteBooking',BID).then(function(){toast('Booking deleted');return load()}).catch(fail);
   });
 });
+function printList(){
+  var ev=evById(CUR); if(!ev){toast('Choose an event');return;}
+  var rows=DATA.rows.filter(function(r){return r.eventId===CUR&&r.status!=='Cancelled'})
+    .sort(function(a,b){return a.name.localeCompare(b.name,'nb')});
+  var s=ev.stats||{}, paidG=0, unpaidG=0;
+  rows.forEach(function(r){ if(r.status==='Paid') paidG+=r.guests; else unpaidG+=r.guests; });
+  var html='<h1>'+esc(ev.name)+' · Guest list</h1>'+
+    '<div class="sub">'+esc([ev.date,ev.time].filter(Boolean).join(' · '))+(ev.venue?' · '+esc(ev.venue):'')+'</div>'+
+    '<div class="tot"><span>Bookings: <b>'+rows.length+'</b></span><span>Guests: <b>'+(paidG+unpaidG)+'</b></span>'+
+    '<span>Paid guests: <b>'+paidG+'</b></span><span>Unpaid guests: <b>'+unpaidG+'</b></span><span>Outstanding: <b>'+(s.unpaid||0)+' €</b></span></div>'+
+    '<table><thead><tr><th style="width:9mm">In</th><th>Name</th><th>Guests</th><th>Payment</th><th>Phone</th><th>Notes</th></tr></thead><tbody>'+
+    rows.map(function(r){
+      var notes=[r.notes?'Guest: '+esc(r.notes):'', r.adminNote?'Our note: '+esc(r.adminNote):'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('<br>');
+      return '<tr><td><span class="chk"></span></td><td><b>'+esc(r.name)+'</b></td><td>'+r.guests+'</td>'+
+        '<td class="'+(r.status==='Paid'?'paid':'unpaid')+'">'+(r.status==='Paid'?'PAID':'UNPAID '+r.amount+' €')+'</td>'+
+        '<td>'+esc(r.phone||'')+'</td><td class="n">'+notes+'</td></tr>';
+    }).join('')+'</tbody></table>'+
+    '<div class="foot">Printed '+new Date().toLocaleString('en-GB')+' · Nordic Hub</div>';
+  $('printout').innerHTML=html;
+  setTimeout(function(){window.print()},50);
+}
+$('printBtn').addEventListener('click',printList);
 $('evsel').addEventListener('change',function(e){CUR=e.target.value;renderBookings()});
 $('af').addEventListener('submit',function(e){
   e.preventDefault();
@@ -470,5 +512,6 @@ $('refresh').addEventListener('click',function(){load().then(function(){toast('R
 $('q').addEventListener('input',function(e){Q=e.target.value.trim().toLowerCase();renderBookings()});
 (function(){try{var p=sessionStorage.getItem('nhpw');if(p){PW=p;call('adminList').then(function(d){DATA=d;$('login').style.display='none';$('app').style.display='block';pickDefault();render()}).catch(function(){PW=''})}}catch(_){}})();
 </script>
+<div id="printout"></div>
 </body>
 </html>
