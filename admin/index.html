@@ -93,25 +93,28 @@ dialog h2{font-size:1.4rem}
 .disc{color:var(--blue-d);font-weight:600}
 .an{font-size:.88rem;color:#3d4a45;background:#eef1ef;border-left:2px solid var(--blue);padding:6px 10px;margin-top:8px}
 .an b{font-family:Jost,sans-serif;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-d);display:block;font-weight:500}
-#printout{display:none}
+#printout{display:none;font-family:"Open Sans",Arial,sans-serif;color:#000;font-size:10.5pt;line-height:1.35;background:#fff}
+#printout.measure{display:block;position:absolute;left:-10000px;top:0;width:188mm;visibility:hidden}
+#printout .head{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+#printout h1{font-family:Jost,Arial,sans-serif;font-weight:500;font-size:18pt;margin:0 0 1.5mm;color:#000}
+#printout .sub{color:#444;margin-bottom:3mm}
+#printout .tot{display:flex;flex-wrap:wrap;gap:2mm 7mm;margin:0 0 4mm;padding:2.5mm 0;border-top:1px solid #000;border-bottom:1px solid #000}
+#printout .tot b{font-size:12pt}
+#printout .gr{display:grid;grid-template-columns:9mm 1.6fr 14mm 30mm 32mm 2fr;column-gap:3mm;align-items:start;padding:2.4mm 0;border-bottom:.6pt solid #999;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+#printout .gh{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:1.4pt solid #000;padding:1.5mm 0;break-after:avoid;page-break-after:avoid}
+#printout .chk{width:6.5mm;height:6.5mm;border:1.4pt solid #000;display:block}
+#printout .pay{font-weight:700}
+#printout .unpaid{text-decoration:underline}
+#printout .n{font-size:9pt;color:#222;overflow-wrap:anywhere}
+#printout .ph{white-space:nowrap}
+#printout .foot{margin-top:4mm;font-size:8.5pt;color:#555;break-inside:avoid;page-break-inside:avoid}
+#printout .brk{break-after:page;page-break-after:always}
+#printout .cont{font-family:Jost,Arial,sans-serif;font-size:11pt;margin:0 0 2mm;color:#333}
 @media print{
-  @page{size:A4;margin:12mm}
-  body{background:#fff}
+  @page{size:A4 portrait;margin:12mm 11mm 14mm}
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #login,#app,dialog,#toast{display:none!important}
-  #printout{display:block;font-family:"Open Sans",Arial,sans-serif;color:#000;font-size:10.5pt}
-  #printout h1{font-family:Jost,Arial,sans-serif;font-size:18pt;margin:0 0 2mm}
-  #printout .sub{color:#444;margin-bottom:4mm}
-  #printout .tot{display:flex;gap:8mm;margin:0 0 5mm;padding:3mm 0;border-top:1px solid #000;border-bottom:1px solid #000}
-  #printout .tot b{font-size:12pt}
-  #printout table{width:100%;border-collapse:collapse}
-  #printout th{text-align:left;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #000;padding:2mm 1.5mm}
-  #printout td{border-bottom:1px solid #bbb;padding:2.2mm 1.5mm;vertical-align:top}
-  #printout tr{page-break-inside:avoid}
-  #printout .chk{width:7mm;height:7mm;border:1.5px solid #000;display:inline-block}
-  #printout .paid{font-weight:700}
-  #printout .unpaid{font-weight:700;text-decoration:underline}
-  #printout .n{font-size:9pt;color:#222}
-  #printout .foot{margin-top:5mm;font-size:8.5pt;color:#555}
+  #printout{display:block!important;position:static!important;visibility:visible!important;width:auto!important}
 }
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:.3s;z-index:20}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -478,23 +481,40 @@ $('bdel').addEventListener('click',function(){
 function printList(){
   var ev=evById(CUR); if(!ev){toast('Choose an event');return;}
   var rows=DATA.rows.filter(function(r){return r.eventId===CUR&&r.status!=='Cancelled'})
-    .sort(function(a,b){return a.name.localeCompare(b.name,'nb')});
+    .sort(function(a,b){return a.name.localeCompare(b.name,'nb',{numeric:true,sensitivity:'base'})});
   var s=ev.stats||{}, paidG=0, unpaidG=0;
   rows.forEach(function(r){ if(r.status==='Paid') paidG+=r.guests; else unpaidG+=r.guests; });
-  var html='<h1>'+esc(ev.name)+' · Guest list</h1>'+
+  var head='<div class="gr gh"><span>In</span><span>Name</span><span>Guests</span><span>Payment</span><span>Phone</span><span>Notes</span></div>';
+  var items=rows.map(function(r){
+    var parts=[r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean);
+    return '<div class="gr"><span class="chk"></span><span><b>'+esc(r.name)+'</b></span><span>'+r.guests+'</span>'+
+      '<span class="pay'+(r.status==='Paid'?'':' unpaid')+'">'+(r.status==='Paid'?'PAID':'UNPAID '+r.amount+' €')+'</span>'+
+      '<span class="ph">'+esc(r.phone||'')+'</span><span class="n">'+parts.map(esc).join('<br>')+'</span></div>';
+  });
+  var top='<div class="head"><h1>'+esc(ev.name)+' · Guest list</h1>'+
     '<div class="sub">'+esc([ev.date,ev.time].filter(Boolean).join(' · '))+(ev.venue?' · '+esc(ev.venue):'')+'</div>'+
     '<div class="tot"><span>Bookings: <b>'+rows.length+'</b></span><span>Guests: <b>'+(paidG+unpaidG)+'</b></span>'+
-    '<span>Paid guests: <b>'+paidG+'</b></span><span>Unpaid guests: <b>'+unpaidG+'</b></span><span>Outstanding: <b>'+(s.unpaid||0)+' €</b></span></div>'+
-    '<table><thead><tr><th style="width:9mm">In</th><th>Name</th><th>Guests</th><th>Payment</th><th>Phone</th><th>Notes</th></tr></thead><tbody>'+
-    rows.map(function(r){
-      var notes=[r.notes?'Guest: '+esc(r.notes):'', r.adminNote?'Our note: '+esc(r.adminNote):'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('<br>');
-      return '<tr><td><span class="chk"></span></td><td><b>'+esc(r.name)+'</b></td><td>'+r.guests+'</td>'+
-        '<td class="'+(r.status==='Paid'?'paid':'unpaid')+'">'+(r.status==='Paid'?'PAID':'UNPAID '+r.amount+' €')+'</td>'+
-        '<td>'+esc(r.phone||'')+'</td><td class="n">'+notes+'</td></tr>';
-    }).join('')+'</tbody></table>'+
-    '<div class="foot">Printed '+new Date().toLocaleString('en-GB')+' · Nordic Hub</div>';
-  $('printout').innerHTML=html;
-  setTimeout(function(){window.print()},50);
+    '<span>Paid guests: <b>'+paidG+'</b></span><span>Unpaid guests: <b>'+unpaidG+'</b></span><span>Outstanding: <b>'+(s.unpaid||0)+' €</b></span></div></div>';
+  var cont='<div class="cont">'+esc(ev.name)+' · Guest list (continued)</div>';
+  var stamp=new Date().toLocaleString('en-GB');
+  // measure every block at the exact printed width (A4 minus margins), then fill pages
+  var box=$('printout'); box.className='measure';
+  box.innerHTML='<div id="mm" style="height:100mm"></div>'+top+cont+head+'<div class="foot">Page 9 of 9</div>'+items.join('');
+  var mm=$('mm').offsetHeight/100, kids=box.children;
+  var hTop=kids[1].offsetHeight/mm+4, hCont=kids[2].offsetHeight/mm+2, hHead=kids[3].offsetHeight/mm, hFoot=kids[4].offsetHeight/mm+5;
+  var hRow=[]; for(var i=5;i<kids.length;i++) hRow.push(kids[i].offsetHeight/mm);
+  var PAGE=297-12-14-6; // A4 height minus @page margins and a safety margin
+  var pages=[[]], used=hTop+hHead+hFoot;
+  items.forEach(function(html,i){
+    if(used+hRow[i]>PAGE && pages[pages.length-1].length){ pages.push([]); used=hCont+hHead+hFoot; }
+    pages[pages.length-1].push(html); used+=hRow[i];
+  });
+  box.className='';
+  box.innerHTML=pages.map(function(pg,i){
+    return '<section class="pg'+(i<pages.length-1?' brk':'')+'">'+(i===0?top:cont)+head+pg.join('')+
+      '<div class="foot">Page '+(i+1)+' of '+pages.length+' · Printed '+stamp+' · Nordic Hub</div></section>';
+  }).join('');
+  setTimeout(function(){window.print()},80);
 }
 $('printBtn').addEventListener('click',printList);
 $('evsel').addEventListener('change',function(e){CUR=e.target.value;renderBookings()});
