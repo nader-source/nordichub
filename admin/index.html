@@ -161,7 +161,7 @@ dialog h2{font-size:1.4rem}
     <!-- BOOKINGS -->
     <section class="view" id="v-bookings">
       <label class="f" for="evsel">Event</label>
-      <div style="display:flex;gap:8px"><select id="evsel" style="flex:1"></select><button class="btn o sm" id="printBtn" type="button" style="min-height:46px">Print guest list</button></div>
+      <div style="display:flex;gap:8px"><select id="evsel" style="flex:1"></select><button class="btn o sm" id="printBtn" type="button" style="min-height:46px">Guest list PDF</button></div>
       <div class="stats" id="stats"></div>
       <div class="bar"><i id="bar"></i></div>
       <div class="barl" id="barl"></div>
@@ -478,43 +478,67 @@ $('bdel').addEventListener('click',function(){
     call('adminDeleteBooking',BID).then(function(){toast('Booking deleted');return load()}).catch(fail);
   });
 });
+var PDFLIB=null;
+function loadScript(src){return new Promise(function(ok,no){var t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=function(){no(new Error('Could not load '+src))};document.head.appendChild(t)})}
+function pdfLib(){
+  if(!PDFLIB) PDFLIB=loadScript('/vendor/jspdf.umd.min.js').then(function(){return loadScript('/vendor/jspdf.plugin.autotable.min.js')});
+  return PDFLIB;
+}
 function printList(){
   var ev=evById(CUR); if(!ev){toast('Choose an event');return;}
+  var btn=$('printBtn'); btn.disabled=true; var old=btn.textContent; btn.textContent='Making PDF…';
+  pdfLib().then(function(){ makePdf(ev); }).catch(function(e){ toast(e.message||'PDF failed'); })
+    .then(function(){ btn.disabled=false; btn.textContent=old; });
+}
+function makePdf(ev){
   var rows=DATA.rows.filter(function(r){return r.eventId===CUR&&r.status!=='Cancelled'})
     .sort(function(a,b){return a.name.localeCompare(b.name,'nb',{numeric:true,sensitivity:'base'})});
-  var s=ev.stats||{}, paidG=0, unpaidG=0;
-  rows.forEach(function(r){ if(r.status==='Paid') paidG+=r.guests; else unpaidG+=r.guests; });
-  var head='<div class="gr gh"><span>In</span><span>Name</span><span>Guests</span><span>Payment</span><span>Phone</span><span>Notes</span></div>';
-  var items=rows.map(function(r){
-    var parts=[r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean);
-    return '<div class="gr"><span class="chk"></span><span><b>'+esc(r.name)+'</b></span><span>'+r.guests+'</span>'+
-      '<span class="pay'+(r.status==='Paid'?'':' unpaid')+'">'+(r.status==='Paid'?'PAID':'UNPAID '+r.amount+' €')+'</span>'+
-      '<span class="ph">'+esc(r.phone||'')+'</span><span class="n">'+parts.map(esc).join('<br>')+'</span></div>';
+  var paidG=0, unpaidG=0, owed=0;
+  rows.forEach(function(r){ var a=Number(r.amount)||0;
+    if(r.status==='Paid'||a<=0) paidG+=r.guests; else { unpaidG+=r.guests; owed+=a; } });
+  var J=window.jspdf.jsPDF, doc=new J({unit:'mm',format:'a4',orientation:'portrait'});
+  var M=12, W=210, title=(ev.name||'Event')+' · Guest list';
+  var sub=[ev.date,ev.time].filter(Boolean).join(' · ')+(ev.venue?' · '+ev.venue:'');
+  doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.text(title,M,M+5);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(80);
+  doc.text(doc.splitTextToSize(sub,W-2*M),M,M+11);
+  doc.setTextColor(0); doc.setFontSize(10);
+  var tot='Bookings: '+rows.length+'     Guests: '+(paidG+unpaidG)+'     Paid guests: '+paidG+'     Unpaid guests: '+unpaidG+'     Outstanding: '+owed+' €';
+  doc.setDrawColor(0); doc.setLineWidth(.3); doc.line(M,M+15,W-M,M+15);
+  doc.setFont('helvetica','bold'); doc.text(tot,M,M+20.5); doc.line(M,M+23.5,W-M,M+23.5);
+  var body=rows.map(function(r){
+    var a=Number(r.amount)||0, pay=r.status==='Paid'?'PAID':(a<=0?'FREE':'UNPAID '+a+' €');
+    var notes=[r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('\n');
+    return ['', String(r.name||'').replace(/^'/,''), String(r.guests||''), pay, String(r.phone||'').replace(/^'/,''), notes];
   });
-  var top='<div class="head"><h1>'+esc(ev.name)+' · Guest list</h1>'+
-    '<div class="sub">'+esc([ev.date,ev.time].filter(Boolean).join(' · '))+(ev.venue?' · '+esc(ev.venue):'')+'</div>'+
-    '<div class="tot"><span>Bookings: <b>'+rows.length+'</b></span><span>Guests: <b>'+(paidG+unpaidG)+'</b></span>'+
-    '<span>Paid guests: <b>'+paidG+'</b></span><span>Unpaid guests: <b>'+unpaidG+'</b></span><span>Outstanding: <b>'+(s.unpaid||0)+' €</b></span></div></div>';
-  var cont='<div class="cont">'+esc(ev.name)+' · Guest list (continued)</div>';
-  var stamp=new Date().toLocaleString('en-GB');
-  // measure every block at the exact printed width (A4 minus margins), then fill pages
-  var box=$('printout'); box.className='measure';
-  box.innerHTML='<div id="mm" style="height:100mm"></div>'+top+cont+head+'<div class="foot">Page 9 of 9</div>'+items.join('');
-  var mm=$('mm').offsetHeight/100, kids=box.children;
-  var hTop=kids[1].offsetHeight/mm+4, hCont=kids[2].offsetHeight/mm+2, hHead=kids[3].offsetHeight/mm, hFoot=kids[4].offsetHeight/mm+5;
-  var hRow=[]; for(var i=5;i<kids.length;i++) hRow.push(kids[i].offsetHeight/mm);
-  var PAGE=297-12-14-6; // A4 height minus @page margins and a safety margin
-  var pages=[[]], used=hTop+hHead+hFoot;
-  items.forEach(function(html,i){
-    if(used+hRow[i]>PAGE && pages[pages.length-1].length){ pages.push([]); used=hCont+hHead+hFoot; }
-    pages[pages.length-1].push(html); used+=hRow[i];
+  doc.autoTable({
+    startY:M+27, margin:{top:M+8,left:M,right:M,bottom:16},
+    head:[['IN','NAME','GUESTS','PAYMENT','PHONE','NOTES']], body:body,
+    showHead:'everyPage', rowPageBreak:'avoid', theme:'plain',
+    styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:2.6,bottom:2.6,left:1.5,right:1.5},valign:'top',textColor:0,lineColor:170,overflow:'linebreak'},
+    headStyles:{fontStyle:'bold',fontSize:7.5,textColor:0,cellPadding:{top:2,bottom:2,left:1.5,right:1.5}},
+    columnStyles:{0:{cellWidth:10},1:{cellWidth:44,fontStyle:'bold'},2:{cellWidth:15,halign:'center'},3:{cellWidth:28,fontStyle:'bold'},4:{cellWidth:31},5:{cellWidth:'auto',fontSize:8.5}},
+    didParseCell:function(d){
+      if(d.section==='body'&&d.column.index===3&&String(d.cell.raw).indexOf('UNPAID')===0) d.cell.styles.textColor=[176,0,32];
+    },
+    didDrawCell:function(d){
+      var c=d.cell;
+      if(d.section==='head'){ doc.setDrawColor(0); doc.setLineWidth(.5); doc.line(c.x,c.y+c.height,c.x+c.width,c.y+c.height); }
+      if(d.section==='body'){
+        doc.setDrawColor(170); doc.setLineWidth(.2); doc.line(c.x,c.y+c.height,c.x+c.width,c.y+c.height);
+        if(d.column.index===0){ doc.setDrawColor(0); doc.setLineWidth(.45); doc.rect(c.x+1.5,c.y+1.8,6,6); }
+      }
+    },
+    didDrawPage:function(d){
+      if(d.pageNumber>1){ doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(60); doc.text(title+' (continued)',M,M+4); doc.setTextColor(0); }
+    }
   });
-  box.className='';
-  box.innerHTML=pages.map(function(pg,i){
-    return '<section class="pg'+(i<pages.length-1?' brk':'')+'">'+(i===0?top:cont)+head+pg.join('')+
-      '<div class="foot">Page '+(i+1)+' of '+pages.length+' · Printed '+stamp+' · Nordic Hub</div></section>';
-  }).join('');
-  setTimeout(function(){window.print()},80);
+  var n=doc.internal.getNumberOfPages(), stamp=new Date().toLocaleString('en-GB');
+  for(var i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(90);
+    doc.text('Page '+i+' of '+n+' · Printed '+stamp+' · Nordic Hub',M,297-8); }
+  var fname='Guest list '+(ev.name||'event').replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+  window.__lastPdf=doc; doc.save(fname);
+  toast('PDF saved: '+fname);
 }
 $('printBtn').addEventListener('click',printList);
 $('evsel').addEventListener('change',function(e){CUR=e.target.value;renderBookings()});
