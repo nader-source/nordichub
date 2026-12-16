@@ -102,7 +102,9 @@ dialog.wide{width:min(96vw,720px)}
 .qty .q small{display:block;color:var(--muted);font-size:.78rem}
 .qty input{min-height:40px;text-align:center}
 .tk{font-size:.86rem;color:var(--muted);margin-top:2px}
-@media(max-width:560px){.tier .g,.tier .g3{grid-template-columns:1fr}}
+dialog.wide form>*,.tier>*,.tier .g>*,.tier .g3>*,.grid2>*{min-width:0}
+#evd .row2{flex-wrap:wrap}
+@media(max-width:560px){.tier .g,.tier .g3,#evd .grid2{grid-template-columns:1fr}}
 .btn.del{border-color:#b23b3b;color:#b23b3b}
 .disc{color:var(--blue-d);font-weight:600}
 .an{font-size:.88rem;color:#3d4a45;background:#eef1ef;border-left:2px solid var(--blue);padding:6px 10px;margin-top:8px}
@@ -219,7 +221,7 @@ dialog.wide{width:min(96vw,720px)}
     <div class="tiers" id="e_tiers"></div>
     <div class="row2" style="justify-content:flex-start;margin-top:8px">
       <button class="btn o sm" type="button" id="tAdd">+ Add price</button>
-      <button class="btn o sm" type="button" id="tAge">Use age prices (adult / child 5-12 / child 0-5)</button>
+      <button class="btn o sm" type="button" id="tAge">Use age prices</button>
     </div>
     <p class="hint" style="margin-top:6px">Each price is a ticket type guests choose when booking. Write the age rule clearly, e.g. "Until the child turns 5". Price 0 = free.</p>
   </div>
