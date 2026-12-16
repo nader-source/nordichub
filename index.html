@@ -7,8 +7,10 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Nordic Hub | Julebord lørdag 28. november</title>
-<meta name="description" content="Nordisk julebord i Alfaz del Pi, Alicante. Varme og kalde retter laget med ferske, lokale råvarer. Lørdag 28. november. Bestill plass.">
+<link rel="alternate" hreflang="nb" href="https://nordichub.es/">
+<link rel="alternate" hreflang="en" href="https://nordichub.es/en.html">
+<title>Nordic Hub | Mat, arrangementer og catering i Alfaz del Pi</title>
+<meta name="description" content="Nordic Hub i Alfaz del Pi, Alicante. Nordisk mat med ferske, lokale råvarer, temakvelder, arrangementer og catering. Se kommende arrangementer og bestill plass.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -75,19 +77,6 @@ section{padding:96px 0}
 .card li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.98rem}
 .card li>span:first-child{color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;padding-top:3px}
 .card li>span:last-child{text-align:right}
-
-/* menu */
-.menu{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.menu .head{text-align:center}
-.menu .head .sec-sub{margin-left:auto;margin-right:auto}
-.courses{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;align-items:start}
-.course h3{font-size:1.7rem;margin-bottom:18px;padding-top:18px;border-top:2px solid var(--green)}
-.course ul{list-style:none}
-.course li{padding:11px 0;font-weight:500;font-size:1rem;color:var(--ink)}
-.course li small{display:block;color:var(--muted);font-size:.9rem;font-weight:300;line-height:1.55;margin-top:2px}
-.price-note{margin-top:60px;padding-top:34px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;justify-content:center;text-align:center}
-.price-note .big{font-family:Jost,system-ui,sans-serif;font-size:2.8rem;color:var(--berry);font-weight:500}
-.price-note>span{color:var(--muted)}
 
 /* who */
 .who{background:var(--bg)}
@@ -221,8 +210,49 @@ footer .logo img{width:230px;margin:0 auto}
 
 .req{color:#c0392b;margin-left:3px;font-weight:600}
 
-.prog{display:grid;gap:4px}.prog span b{display:inline-block!important;min-width:6.4em!important;font-family:inherit!important;font-size:inherit!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important;color:var(--ink)!important;padding:0!important}
-li[data-prog] span:last-child{white-space:nowrap}
+
+/* events */
+.events{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.events .head{text-align:center}
+.events .head .sec-sub{margin-left:auto;margin-right:auto}
+.evlist{display:grid;gap:28px;max-width:860px;margin:0 auto}
+.evcard{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:34px 36px}
+.evcard .when{text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;color:var(--gold);font-family:Jost,sans-serif;font-weight:500}
+.evcard h3{font-size:2rem;margin:10px 0 12px}
+.evcard .where{color:var(--muted);font-size:.95rem}
+.evcard .where a{text-decoration:none;border-bottom:1px solid var(--line)}
+.evcard .desc{margin-top:18px;color:#454c47;font-weight:300;white-space:pre-line}
+.evcard .tiers{list-style:none;margin-top:22px;border-top:1px solid var(--line)}
+.evcard .tiers li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.evcard .tiers small{display:block;color:var(--muted);font-size:.85rem;font-weight:300}
+.evcard .tiers b{font-family:Jost,sans-serif;font-weight:500;font-size:1.1rem;white-space:nowrap}
+.evcard .foot{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;margin-top:24px}
+.evcard .left{color:var(--berry);font-size:.92rem}
+.evcard .cta{margin-top:0}
+.evcard.sold .cta{background:#9aa09a;pointer-events:none}
+.evempty{text-align:center;color:var(--muted);max-width:52ch;margin:0 auto}
+.skel{height:220px;border-radius:4px;background:linear-gradient(90deg,#efe9dc 0,#f7f2e7 50%,#efe9dc 100%);background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* booking form: tickets */
+.evbox{padding:12px 14px;border:1px solid #d8cfba;border-radius:2px;background:#fff}
+.tk{border:1px solid #d8cfba;border-radius:2px;background:#fff}
+.tk .t{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
+.tk .t:last-child{border-bottom:0}
+.tk .nm{font-weight:600;font-size:.98rem;line-height:1.3}
+.tk .nt{display:block;color:var(--muted);font-size:.82rem;font-weight:400;line-height:1.4;margin-top:2px}
+.tk .pr{display:block;color:var(--green);font-size:.88rem;margin-top:3px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border:1px solid #d8cfba;background:var(--bg);border-radius:50%;font:500 1.2rem Jost,sans-serif;color:var(--green);cursor:pointer;line-height:1}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{min-width:2ch;text-align:center;font:500 1.15rem Jost,sans-serif}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding:12px 2px 0;border-top:1px solid #d8cfba}
+.total span{font-size:.85rem;color:var(--muted)}
+.total b{font:500 1.5rem Jost,sans-serif;color:var(--green)}
+.agenote{font-size:.8rem;color:var(--muted);margin-top:8px}
+.lang{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--muted);margin-right:20px;font-family:Jost,sans-serif}
+.navr{display:flex;align-items:center}
+@media(max-width:900px){.evcard{padding:26px 22px}.evcard h3{font-size:1.7rem}.evcard .cta{width:100%}}
 </style>
 </head>
 <body>
@@ -230,99 +260,29 @@ li[data-prog] span:last-child{white-space:nowrap}
 <header class="hero">
   <div class="wrap">
     <nav class="nav">
-      <a class="logo" href="index.html" aria-label="Nordic Hub"><img src="img/logo-dark.png" alt="Nordic Hub - Food · Events · Catering" width="1200" height="287"></a>
-      <a class="btn-s" href="#book">Bestill plass</a>
+      <a class="logo" href="/" aria-label="Nordic Hub"><img src="/img/logo-dark.png" alt="Nordic Hub - Food · Events · Catering" width="1200" height="287"></a>
+      <span class="navr"><a class="lang" href="/en.html">English</a><a class="btn-s" href="#events">Arrangementer</a></span>
     </nav>
     <div class="herogrid">
       <div>
         <p class="eyebrow">Alfaz del Pi &middot; Alicante</p>
-        <h1>Julebord med <em>nordisk</em> julestemning</h1>
-        <p class="lead">Et bugnende julebord med varme og kalde retter, laget med ferske lokale råvarer og kjære juletradisjoner. Vårt første, ikke vårt siste.</p>
-        <div class="facts">
-          <div><b>Dato</b> <span data-c="date">Lørdag 28. november 2026</span></div>
-          <div><b>Program</b> <span class="prog"><span><b>16:30</b> Dørene åpner</span><span><b>17:00-19:00</b> Julebuffet</span><span><b>Fra 19:00</b> Dessert, mingel og julestemning</span></span></div>
-          <div id="timeRow"><b>Tid</b> <span data-c="time"></span></div>
-          <div><b>Sted</b> <span data-c="venue">C. Manises, 18, Plaza de Sol, 03580 Alfaz del Pi, Alicante</span></div>
-          <div><b>Pris</b> <span><span data-c="price">60</span> &euro; per person</span></div>
-        </div>
-        <a class="cta" href="#book">Reserver plassene dine</a>
+        <h1>Nordisk mat, <em>gode</em> folk</h1>
+        <p class="lead">Temakvelder, felles bord og nordiske smaker laget med ferske, lokale råvarer. Se hva som skjer, og sikre deg plass.</p>
+        <a class="cta" href="#events">Se kommende arrangementer</a>
       </div>
-      <div class="heroimg"><img src="img/food.jpg" alt="Anrettet forrett hos Nordic Hub" width="900" height="1350"></div>
+      <div class="heroimg"><img src="/img/food.jpg" alt="Anrettet rett hos Nordic Hub" width="900" height="1350"></div>
     </div>
   </div>
 </header>
 
-<section>
-  <div class="wrap intro">
-    <div>
-      <p class="kicker">Good food. Great people. Special moments.</p>
-      <h2 class="sec-title">En uforglemmelig julefeiring</h2>
-      <p>Hos oss på Nordic Hub forener vi kjære nordiske juletradisjoner med fantastiske, ferske lokale råvarer. Gled deg til et bugnende julebord med alt du kan ønske deg av både varme og kalde retter.</p>
-      <p>Kom med familie, venner eller kolleger, og len deg tilbake til en lang og avslappet kveld rundt ett bord.</p>
-    </div>
-    <div class="card">
-      <h3>Kvelden</h3>
-      <ul>
-        <li><span>Dato</span><span data-c="date">Lørdag 28. november 2026</span></li>
-        <li><span>Sted</span><span data-c="venue">C. Manises, 18, Plaza de Sol, 03580 Alfaz del Pi, Alicante</span></li>
-        <li data-prog><span>Dørene åpner</span><span>16:30</span></li><li data-prog><span>Julebuffet</span><span>17:00-19:00</span></li><li data-prog><span>Dessert og mingel</span><span>Fra 19:00</span></li><li><span>Format</span><span>Julebord, varmt og kaldt</span></li>
-        <li><span>Pris</span><span><span data-c="price">60</span> &euro; per person</span></li>
-        <li><span>Drikke</span><span>Drikkebonger kjøpes i baren</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<div class="orn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg></div>
-
-<section class="menu" id="menu">
+<section class="events" id="events">
   <div class="wrap">
     <div class="head">
-    <p class="kicker">Jule menu</p>
-    <h2 class="sec-title">Julebordet</h2>
-    <p class="sec-sub">Et tradisjonelt nordisk julebord. Vegetar eller allergier? Si fra når du bestiller, så tar vi hånd om deg.</p>
+      <p class="kicker">Kalender</p>
+      <h2 class="sec-title">Kommende arrangementer</h2>
+      <p class="sec-sub">Plassene er begrenset. Velg et arrangement og bestill direkte her.</p>
     </div>
-
-    <div class="courses">
-      <div class="course">
-        <h3>Det kalde julebordet &amp; delikatesser</h3>
-        <ul>
-          <li>Nordic Food Hubs skagenrøre<small>Luksuriøs og kremet salat med ferske reker, dill og sitron.</small></li>
-          <li>Hjemmelaget gravlaks<small>Gravet på kjøkkenet etter tradisjonell oppskrift, servert med en klassisk hovmestersaus.</small></li>
-          <li>Husets sildebord<small>Et rikt utvalg av julens beste sildesorter.</small></li>
-          <li>Marinert svinekam med smak av jul<small>Mør, tynnskåret svinekam krydret med julens varme smaker.</small></li>
-          <li>Spansk julehilsen<small>Fat med vellagret, fløyelsmyk Jamón Serrano.</small></li>
-          <li>Lun eggerøre<small>Fløyelsmyk og nylaget, det perfekte følget til laksen og skinken.</small></li>
-          <li>Kremet brokkolisalat<small>Sprø, frisk og moderne salat med en harmonisk julevri.</small></li>
-          <li>Tradisjonell julepotetsalat<small>En smaksrik og fyldig klassiker som hører julen til.</small></li>
-          <li>Nygrillet focaccia &amp; pisket smør<small>Luftig, hjemmebakt brød servert med fyldig, pisket meierismør.</small></li>
-        </ul>
-      </div>
-
-      <div class="course">
-        <h3>Julens varme retter</h3>
-        <ul>
-          <li>Sprøstekt svinneribbe<small>Saftig tynnribbe med garantert sprø svor, servert med tradisjonelle medisterkaker og julepølser.</small></li>
-          <li>Pinnekjøtt, Nordic jule classic<small>Tradisjonelt norsk pinnekjøtt, dampet langsomt til perfeksjon. Serveres med kremet kålrotsuppe, kokte poteter og smakfull sjy.</small></li>
-          <li>Lettsaltet juletorsk med crispy chorizo<small>Delikat, hvit torsk servert med en fyldig smørsaus og et sprøtt innslag av lokal, spansk chorizo.</small></li>
-          <li>Tradisjonelt tilbehør<small>Klassisk surkål, rødkål, fyldig ribbesaus og rørte tyttebær.</small></li>
-        </ul>
-      </div>
-
-      <div class="course">
-        <h3>Julens søte avslutning</h3>
-        <ul>
-          <li>Klassisk riskrem<small>Luftig og fløyelsmyk, servert med vår egen dype og smakfull jordbærjulesaus.</small></li>
-          <li>Dronning Maud pudding<small>Den kongelige vestlandsklassikeren med krem, eggedosis og lagvis revet sjokolade med et hint av portvin.</small></li>
-          <li>Mørk sjokolademousse<small>Fyldig og luftig mousse, servert med en fløyelsmyk, hjemmelaget vaniljesaus.</small></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="price-note">
-      <div class="big"><span data-c="price" style="color:inherit;font-size:inherit">60</span> &euro; <span style="font-family:Jost;font-size:1rem">per person</span></div>
-      <span>Drikkebonger kjøpes i baren.</span>
-    </div>
+    <div class="evlist" id="evlist"><div class="skel"></div></div>
   </div>
 </section>
 
@@ -331,22 +291,22 @@ li[data-prog] span:last-child{white-space:nowrap}
     <div class="head">
     <p class="kicker">Hvem er vi</p>
     <h2 class="sec-title">To kjøkken, ett bord</h2>
-    <p class="sec-sub">Hodene bak Nordic Private Chef og Backyard Burger slår seg sammen for å skape noe nytt: en fusjon av smaker, kreativitet og uforglemmelige matopplevelser.</p>
+    <p class="sec-sub">Hodene bak Nordic Private Chef og Backyard Burger har slått seg sammen for å skape noe nytt: en fusjon av smaker, kreativitet og uforglemmelige matopplevelser.</p>
     </div>
     <div class="chefs">
       <div class="chef k">
-        <img src="img/karlo.jpg" alt="Karlo" loading="lazy" width="1000" height="667">
-        <div class="t"><span class="role">Kokken bak julebordet</span><h3>Karlo</h3><p>Bak Nordic Hub og Nordic Private Chef, med over 20 års erfaring fra kjøkkenet.</p>
+        <img src="/img/karlo.jpg" alt="Karlo" loading="lazy" width="1000" height="667">
+        <div class="t"><span class="role">Kokk</span><h3>Karlo</h3><p>Bak Nordic Hub og Nordic Private Chef, med over 20 års erfaring fra kjøkkenet.</p>
           <a class="lnk" href="https://www.instagram.com/nordicprivatechef/" target="_blank" rel="noopener">@nordicprivatechef</a></div>
       </div>
       <div class="chef n">
-        <img src="img/nader.jpg" alt="Nader" loading="lazy" width="700" height="1050">
+        <img src="/img/nader.jpg" alt="Nader" loading="lazy" width="700" height="1050">
         <div class="t"><span class="role">Eventansvarlig</span><h3>Nader</h3><p>Gründer og driver av Backyard Burger.</p>
           <a class="lnk" href="https://backyardburger.app" target="_blank" rel="noopener">backyardburger.app</a></div>
       </div>
     </div>
     <p class="tag2">Ditt arrangement. Dine folk. Vårt sted.</p>
-    <p class="occ">Bursdager, familiesammenkomster, arrangementer, temakvelder og gourmetkvelder. Vi er her for deg.</p>
+    <p class="occ">Bursdager, familiesammenkomster, firmaarrangementer, temakvelder og gourmetkvelder. Kontakt oss, så skreddersyr vi kvelden.</p>
   </div>
 </section>
 
@@ -354,47 +314,33 @@ li[data-prog] span:last-child{white-space:nowrap}
   <div class="wrap bookgrid">
     <div>
       <p class="kicker">Reserver plassen din</p>
-      <h2 class="sec-title">Bestill bord</h2>
-      <p class="sec-sub">Det er begrenset med plasser. Send forespørselen, så bekrefter vi på e-post.</p>
-      <div class="price"><span data-c="price">60</span> &euro;<small>per person</small></div>
-      <ol class="steps">
-        <li>Fyll ut skjemaet med antall gjester og eventuelle kostholdsbehov.</li>
-        <li>Vi bekrefter plassene dine på e-post.</li>
-        <li>Du betaler med den sikre betalingslenken for å låse bestillingen.</li>
-      </ol>
-      <p class="paynote">Vi sender deg en betalingslenke på e-post. Betalingen skjer på forhånd og er det som reserverer plassen din for kvelden.</p>
+      <h2 class="sec-title">Bestill plass</h2>
+      <p class="sec-sub">Velg arrangement og antall billetter. Vi bekrefter på e-post.</p>
+      <ol class="steps"><li>Velg arrangement og antall billetter.</li><li>Vi bekrefter bestillingen på e-post.</li><li>Du betaler med den sikre betalingslenken for å låse plassene.</li></ol>
+      <p class="paynote">Vi sender deg en betalingslenke på e-post. Betalingen skjer på forhånd og er det som reserverer plassen din.</p>
       <p class="contact">Foretrekker du å snakke med oss? Ring eller send melding på <a href="tel:+46704022116">+46 70 402 21 16</a> eller <a href="https://wa.me/46704022116" target="_blank" rel="noopener">WhatsApp</a>.</p>
     </div>
 
     <div>
       <form id="f" novalidate>
         <div id="fields">
+          <div id="evpick"></div>
+          <div id="tickets"></div>
           <div class="row">
             <div><label for="name">Fullt navn<span class="req" aria-hidden="true">*</span></label><input id="name" name="name" required autocomplete="name"></div>
             <div><label for="email">E-post<span class="req" aria-hidden="true">*</span></label><input id="email" name="email" type="email" required autocomplete="email"></div>
           </div>
-          <div class="row">
-            <div><label for="phone">Telefon<span class="req" aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
-            <div><label for="guests">Antall gjester<span class="req" aria-hidden="true">*</span></label>
-              <select id="guests" name="guests" required>
-                <option value="">Velg</option>
-                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-                <option>7</option><option>8</option><option>9</option><option>10</option>
-              </select>
-            </div>
-          </div>
+          <label for="phone">Telefon<span class="req" aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required>
           <label for="notes">Kostholdsbehov eller kommentarer</label>
-          <textarea id="notes" name="notes" placeholder="Vegetar, allergier, barn, ønsker om plassering..."></textarea>
+          <textarea id="notes" name="notes" placeholder="Vegetar, allergier, ønsker om plassering..."></textarea>
           <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="submit" id="btn" type="submit">Send bestilling</button>
           <p class="err" id="err" role="alert"></p>
           <p class="fine">Når du sender skjemaet godtar du at vi bruker opplysningene dine kun til å behandle bestillingen.</p>
         </div>
-
         <div class="done" id="done" role="status">
           <h3>Takk!</h3>
-          <p id="donemsg">Vi har mottatt forespørselen din og bekrefter plassene dine på e-post snart.</p>
-          <a class="paybtn" id="pay" href="#" style="display:none" target="_blank" rel="noopener">Betal nå</a>
+          <p id="donemsg">Vi har mottatt forespørselen din og sender deg en betalingslenke på e-post. Betalingen skjer på forhånd og reserverer plassen din.</p>
         </div>
       </form>
     </div>
@@ -403,78 +349,43 @@ li[data-prog] span:last-child{white-space:nowrap}
 
 <footer>
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Nordic Hub"><img src="img/logo-dark.png" alt="Nordic Hub - Food · Events · Catering" width="1200" height="287"></a><br>
-    <a href="https://www.google.com/maps/search/?api=1&query=C.+Manises+18+03580+Alfaz+del+Pi+Alicante" target="_blank" rel="noopener" data-c="venue">C. Manises, 18, Plaza de Sol, 03580 Alfaz del Pi, Alicante</a><br><a href="tel:+46704022116">+46 70 402 21 16</a>
+    <a class="logo" href="/" aria-label="Nordic Hub"><img src="/img/logo-dark.png" alt="Nordic Hub - Food · Events · Catering" width="1200" height="287"></a><br>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=C.+Manises+18+03580+Alfaz+del+Pi+Alicante" target="_blank" rel="noopener">C. Manises, 18, Plaza de Sol, 03580 Alfaz del Pi, Alicante</a><br>
+    <a href="tel:+46704022116">+46 70 402 21 16</a> &middot; <a href="mailto:info@nordichub.es">info@nordichub.es</a>
   </div>
 </footer>
 
-<div class="sticky" id="sticky"><div><span data-c="price">60</span> &euro; per person<br><small data-c="date">Lørdag 28. november 2026</small></div><a href="#book">Bestill plass</a></div>
+<div class="sticky" id="sticky"><div>Kommende arrangementer</div><a href="#events">Bestill plass</a></div>
 
-<script src="config.js"></script>
-<script src="events.js"></script>
+<script src="/config.js"></script>
+<script src="/events.js"></script>
 <script>
-const CONFIG = Object.assign({}, window.SITE, {date: window.SITE.date_nb});
-
-document.querySelectorAll("[data-c]").forEach(el=>{
-  const k=el.dataset.c; if(CONFIG[k]) el.textContent=CONFIG[k];
-});
-if(!CONFIG.time) document.getElementById("timeRow").style.display="none";
-
-const f=document.getElementById("f"), btn=document.getElementById("btn"), err=document.getElementById("err");
-
-function showDone(){
-  document.getElementById("fields").style.display="none";
-  document.getElementById("done").style.display="block";
-  if(CONFIG.paymentLink){
-    const p=document.getElementById("pay"); p.href=CONFIG.paymentLink; p.style.display="inline-block";
-    document.getElementById("donemsg").textContent="Vi har mottatt forespørselen din. Betal trygt nå for å låse bestillingen, så bekrefter vi på e-post.";
-  } else {
-    document.getElementById("donemsg").textContent="Vi har mottatt forespørselen din og sender deg en betalingslenke på e-post. Betalingen skjer på forhånd og reserverer plassen din for kvelden.";
-  }
-}
-function fail(m){err.textContent=m;err.style.display="block"}
-
-f.addEventListener("submit",async e=>{
-  e.preventDefault(); err.style.display="none";
-  const d=Object.fromEntries(new FormData(f).entries());
-  if(d._gotcha) return;
-  if(!d.name||!/^\S+@\S+\.\S+$/.test(d.email||"")||!(d.phone||"").trim()||!d.guests){fail("Fyll inn navn, en gyldig e-postadresse, telefonnummer og antall gjester.");return}
-
-  if(CONFIG.formEndpoint){
-    btn.disabled=true; btn.textContent="Sender...";
-    try{
-      var res = await NH.submit(d);
-      if(res.ok) showDone(); else fail(res.msg);
-    }catch(_){ fail("Noe gikk galt. Prøv igjen, eller kontakt oss på +46 70 402 21 16."); }
-    btn.disabled=false; btn.textContent="Send bestilling";
-  } else {
-    const body=encodeURIComponent("Navn: "+d.name+"\nE-post: "+d.email+"\nTelefon: "+(d.phone||"")+"\nGjester: "+d.guests+"\nKommentar: "+(d.notes||""));
-    window.location.href="mailto:"+CONFIG.email+"?subject="+encodeURIComponent("Julebord-bestilling: "+d.name+" ("+d.guests+")")+"&body="+body;
-    showDone();
-  }
-});
-
-/* discreet motion */
-document.documentElement.classList.add("js");
 (function(){
-  var sel=".sec-title,.kicker,.sec-sub,.intro p,.card,.course,.chef,.price-note,.tag2,.occ,.steps,.contact,form,.orn";
-  var els=[].slice.call(document.querySelectorAll(sel));
-  els.forEach(function(el){
-    el.classList.add("reveal");
-    var sibs=el.parentElement?[].slice.call(el.parentElement.children).filter(function(c){return c.classList.contains("course")||c.classList.contains("chef")}):[];
-    var i=sibs.indexOf(el); if(i>0) el.style.transitionDelay=(i*120)+"ms";
+  var f=document.getElementById("f"), btn=document.getElementById("btn"), err=document.getElementById("err");
+  function fail(m){err.textContent=m;err.style.display="block"}
+  f.addEventListener("submit",function(e){
+    e.preventDefault(); err.style.display="none";
+    var d=Object.fromEntries(new FormData(f).entries());
+    if(d._gotcha) return;
+    if(!d.name||!/^\S+@\S+\.\S+$/.test(d.email||"")||!(d.phone||"").trim()){fail("Fyll inn navn, en gyldig e-postadresse og telefonnummer.");return}
+    btn.disabled=true; btn.textContent="Sender...";
+    NH.submit(d).then(function(res){
+      if(res.ok){document.getElementById("fields").style.display="none";document.getElementById("done").style.display="block";}
+      else fail(res.msg);
+    }).catch(function(){fail("Noe gikk galt. Prøv igjen, eller kontakt oss på +46 70 402 21 16.")}).then(function(){btn.disabled=false;btn.textContent="Send bestilling";});
   });
+
+  document.documentElement.classList.add("js");
+  var sel=".sec-title,.kicker,.sec-sub,.chef,.tag2,.occ,.steps,.contact,form";
+  var els=[].slice.call(document.querySelectorAll(sel));
+  els.forEach(function(el){el.classList.add("reveal")});
   if("IntersectionObserver" in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});
     els.forEach(function(el){io.observe(el)});
   } else els.forEach(function(el){el.classList.add("in")});
-
-  var bar=document.getElementById("sticky"), hero=document.querySelector(".hero"), book=document.getElementById("book");
-  function upd(){
-    var past=hero.getBoundingClientRect().bottom<80;
-    var r=book.getBoundingClientRect(), inBook=r.top<window.innerHeight*.7&&r.bottom>0;
-    bar.classList.toggle("show",past&&!inBook);
-  }
+  var bar=document.getElementById("sticky"), hero=document.querySelector(".hero"), ev=document.getElementById("events"), book=document.getElementById("book");
+  function vis(el){var r=el.getBoundingClientRect();return r.top<window.innerHeight*.8&&r.bottom>0}
+  function upd(){bar.classList.toggle("show",hero.getBoundingClientRect().bottom<80&&!vis(ev)&&!vis(book))}
   window.addEventListener("scroll",upd,{passive:true}); window.addEventListener("resize",upd); upd();
 })();
 </script>

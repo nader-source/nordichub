@@ -89,6 +89,20 @@ dialog h2{font-size:1.4rem}
 .hint{font-size:.8rem;color:var(--muted)}
 .calc{font-size:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:10px 12px}
 .calc b{font-weight:600}
+dialog.wide{width:min(96vw,720px)}
+.tiers{display:grid;gap:10px}
+.tier{border:1px solid var(--line);border-radius:4px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.tier .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tier .g3{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px;align-items:end}
+.tier .x{border:0;background:none;color:#a33;font-size:.85rem;cursor:pointer;justify-self:end;padding:2px 4px}
+.tier input{min-height:40px;padding:8px 10px;font-size:15px}
+.tier label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px;font-family:Jost,sans-serif}
+.qty{display:grid;gap:6px}
+.qty .q{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:center;font-size:.92rem}
+.qty .q small{display:block;color:var(--muted);font-size:.78rem}
+.qty input{min-height:40px;text-align:center}
+.tk{font-size:.86rem;color:var(--muted);margin-top:2px}
+@media(max-width:560px){.tier .g,.tier .g3{grid-template-columns:1fr}}
 .btn.del{border-color:#b23b3b;color:#b23b3b}
 .disc{color:var(--blue-d);font-weight:600}
 .an{font-size:.88rem;color:#3d4a45;background:#eef1ef;border-left:2px solid var(--blue);padding:6px 10px;margin-top:8px}
@@ -170,9 +184,9 @@ dialog h2{font-size:1.4rem}
         <summary>+ Add booking manually</summary>
         <form id="af">
           <input id="an" placeholder="Name" required>
-          <div class="grid2"><input id="ag" type="number" min="1" max="200" inputmode="numeric" placeholder="Guests" required>
-            <input id="ap" type="tel" placeholder="Phone"></div>
-          <input id="ae" type="email" placeholder="Email (optional)">
+          <div class="qty" id="a_tiers"></div>
+          <div class="grid2"><input id="ap" type="tel" placeholder="Phone"><input id="ae" type="email" placeholder="Email (optional)"></div>
+          <div class="calc" id="a_calc"></div>
           <input id="ano" placeholder="Guest comment (optional)">
           <div class="grid2"><input id="adisc" placeholder="Discount € or % (optional)"><input id="aadm" placeholder="Our note (optional)"></div>
           <label class="chk"><input id="apd" type="checkbox"> Already paid</label>
@@ -187,21 +201,34 @@ dialog h2{font-size:1.4rem}
   </div>
 </div>
 
-<dialog id="evd"><form id="evf">
+<dialog id="evd" class="wide"><form id="evf">
   <h2 id="evdT">New event</h2>
-  <div><label class="f" for="e_name">Event name</label><input id="e_name" required placeholder="e.g. Julebord"></div>
   <div class="grid2">
-    <div><label class="f" for="e_date">Date (as shown to guests)</label><input id="e_date" placeholder="Lørdag 28. november 2026"></div>
+    <div><label class="f" for="e_name">Event name (Norwegian)</label><input id="e_name" required placeholder="e.g. Nyttårsbord"></div>
+    <div><label class="f" for="e_nameEn">Event name (English, optional)</label><input id="e_nameEn" placeholder="e.g. New Year's dinner"></div>
+  </div>
+  <div class="grid2">
+    <div><label class="f" for="e_date">Date (as shown to guests)</label><input id="e_date" placeholder="Lørdag 31. januar 2027"></div>
     <div><label class="f" for="e_time">Time</label><input id="e_time" placeholder="18:30"></div>
   </div>
   <div><label class="f" for="e_venue">Venue</label><input id="e_venue"></div>
-  <div class="grid2">
-    <div><label class="f" for="e_price">Price per person (€)</label><input id="e_price" type="number" min="0" step="0.5" inputmode="decimal" required></div>
-    <div><label class="f" for="e_cap">Capacity (0 = no limit)</label><input id="e_cap" type="number" min="0" inputmode="numeric" value="0"></div>
+  <div><label class="f" for="e_desc">Description for guests (Norwegian)</label><textarea id="e_desc" style="min-height:90px" placeholder="What is the evening about? Program, menu, drinks... New lines are kept."></textarea></div>
+  <div><label class="f" for="e_descEn">Description (English, optional)</label><textarea id="e_descEn" style="min-height:70px" placeholder="Shown on the English page. Empty = Norwegian text is used."></textarea></div>
+  <div>
+    <label class="f">Prices</label>
+    <div class="tiers" id="e_tiers"></div>
+    <div class="row2" style="justify-content:flex-start;margin-top:8px">
+      <button class="btn o sm" type="button" id="tAdd">+ Add price</button>
+      <button class="btn o sm" type="button" id="tAge">Use age prices (adult / child 5-12 / child 0-5)</button>
+    </div>
+    <p class="hint" style="margin-top:6px">Each price is a ticket type guests choose when booking. Write the age rule clearly, e.g. "Until the child turns 5". Price 0 = free.</p>
   </div>
-  <div><label class="f" for="e_notes">Internal notes</label><input id="e_notes" placeholder="Only visible in admin"></div>
+  <div class="grid2">
+    <div><label class="f" for="e_cap">Capacity, all guests (0 = no limit)</label><input id="e_cap" type="number" min="0" inputmode="numeric" value="0"></div>
+    <div><label class="f" for="e_notes">Internal notes</label><input id="e_notes" placeholder="Only visible in admin"></div>
+  </div>
   <label class="chk" id="e_openw"><input id="e_open" type="checkbox"> Open for booking right away</label>
-  <p class="hint">Open events appear in the booking form. With several open events, guests choose which one to book.</p>
+  <p class="hint">Open events appear on the website. With several open events, guests choose which one to book.</p>
   <div class="row2"><button class="btn o sm" type="button" id="evcancel">Cancel</button><button class="btn sm" type="submit" id="evsave">Save event</button></div>
 </form></dialog>
 
@@ -213,11 +240,9 @@ dialog h2{font-size:1.4rem}
     <div><label class="f" for="b_email">Email</label><input id="b_email" type="email"></div>
     <div><label class="f" for="b_phone">Phone</label><input id="b_phone" type="tel"></div>
   </div>
-  <div class="grid2">
-    <div><label class="f" for="b_guests">Guests</label><input id="b_guests" type="number" min="1" max="200" inputmode="numeric" required></div>
-    <div><label class="f" for="b_disc">Discount (€ or %)</label><input id="b_disc" placeholder="e.g. 20 or 10%"></div>
-  </div>
   <div><label class="f" for="b_event">Event</label><select id="b_event"></select></div>
+  <div><label class="f">Tickets</label><div class="qty" id="b_tiers"></div></div>
+  <div><label class="f" for="b_disc">Discount (€ or %)</label><input id="b_disc" placeholder="e.g. 20 or 10%"></div>
   <div class="calc" id="b_calc"></div>
   <div><label class="f" for="b_notes">Guest's comment</label><textarea id="b_notes" style="min-height:70px"></textarea></div>
   <div><label class="f" for="b_admin">Our note (only visible in admin)</label><textarea id="b_admin" style="min-height:70px" placeholder="e.g. friend of Karlo, paid cash, invoice to company"></textarea></div>
@@ -288,6 +313,34 @@ function pickDefault(){
 }
 function pill(s){ return '<span class="pill p-'+String(s).toLowerCase()+'">'+esc(s)+'</span>'; }
 function when(ev){ return [ev.date,ev.time].filter(Boolean).join(' · '); }
+function tiersOf(ev){
+  var t=(ev&&ev.tiers||[]).filter(function(x){return x&&x.id});
+  return t.length?t:[{id:'std',nb:'Per person',en:'Per person',noteNb:'',noteEn:'',price:Number(ev&&ev.price)||0}];
+}
+function priceText(ev){ return tiersOf(ev).map(function(t){return esc(t.nb||t.en)+' <b>'+(Number(t.price)||0)+' €</b>'}).join(' · '); }
+function ticketText(r){
+  var t=(r.tickets||[]).filter(function(x){return x.q>0});
+  return t.map(function(x){return x.q+' × '+x.n}).join(', ');
+}
+/* quantity inputs per ticket type; qty = {tierId: n} */
+function qtyBox(el, ev, qty, onchange){
+  el.innerHTML=tiersOf(ev).map(function(t){
+    return '<div class="q"><span>'+esc(t.nb||t.en)+' · '+(Number(t.price)||0)+' €'+(t.noteNb?'<small>'+esc(t.noteNb)+'</small>':'')+'</span>'+
+      '<input type="number" min="0" max="200" inputmode="numeric" data-tid="'+esc(t.id)+'" value="'+(qty[t.id]||0)+'"></div>';
+  }).join('');
+  el.querySelectorAll('input').forEach(function(i){i.addEventListener('input',onchange)});
+}
+function readQty(el){ var o={}; el.querySelectorAll('input[data-tid]').forEach(function(i){var n=parseInt(i.value,10)||0; if(n>0) o[i.dataset.tid]=n}); return o; }
+function qtyOfBooking(r, ev){
+  var o={}, list=tiersOf(ev);
+  (r.tickets||[]).forEach(function(x){ if(list.some(function(t){return t.id===x.id})) o[x.id]=(o[x.id]||0)+x.q; });
+  if(!Object.keys(o).length && r.guests) o[list[0].id]=r.guests;
+  return o;
+}
+function grossOf(ev, qty){ var g=0,n=0; tiersOf(ev).forEach(function(t){var q=qty[t.id]||0; n+=q; g+=q*(Number(t.price)||0)}); return {gross:g,guests:n}; }
+function breakdown(ev, qty){
+  return tiersOf(ev).filter(function(t){return qty[t.id]}).map(function(t){return qty[t.id]+' × '+esc(t.nb||t.en)+' ('+(Number(t.price)||0)+' €)'}).join(' + ');
+}
 
 /* ---- render ---- */
 function render(){ renderEvents(); renderBookings(); }
@@ -302,7 +355,7 @@ function evCard(ev){
   var cap = ev.capacity>0 ? ' / '+ev.capacity : '';
   return '<div class="card"><div class="h"><div><div class="nm">'+esc(ev.name)+'</div><div class="meta">'+esc(when(ev)||'No date set')+
     (ev.venue?' · '+esc(ev.venue):'')+'</div></div>'+pill(ev.status)+'</div>'+
-    '<div class="mini"><span><b>'+ev.price+' €</b> per person</span><span><b>'+(s.guests||0)+cap+'</b> guests</span>'+
+    '<div class="mini"><span>'+priceText(ev)+'</span><span><b>'+(s.guests||0)+cap+'</b> guests</span>'+
     '<span><b>'+(s.bookings||0)+'</b> bookings</span><span><b>'+(s.paid||0)+' €</b> paid</span><span><b>'+(s.unpaid||0)+' €</b> outstanding</span></div>'+
     (ev.notes?'<div class="nt">'+esc(ev.notes)+'</div>':'')+'<div class="acts">'+a+'</div></div>';
 }
@@ -313,6 +366,7 @@ function renderEvents(){
   });
 }
 function renderBookings(){
+  if($('a_tiers').dataset.ev!==CUR){ $('a_tiers').dataset.ev=CUR; aTiers(); }
   var sel=$('evsel');
   sel.innerHTML = DATA.events.slice().reverse().map(function(e){
     return '<option value="'+esc(e.id)+'"'+(e.id===CUR?' selected':'')+'>'+esc(e.name)+' · '+esc(e.date||'')+' ('+e.status+')</option>';
@@ -348,26 +402,61 @@ function bCard(r){
   return '<div class="card"'+(r.status==='Cancelled'?' style="opacity:.6"':'')+'><div class="h"><div><div class="nm">'+esc(r.name)+'</div>'+
     '<div class="meta">'+esc(r.id)+' · '+esc(r.ts)+' · '+(r.lang==='en'?'English':'Norwegian')+'</div></div>'+pill(r.status)+'</div>'+
     '<div class="sum"><b>'+r.guests+'</b> guests · <b>'+r.amount+' €</b>'+(r.discount?' <span class="disc">(−'+r.discount+' € discount)</span>':'')+(r.paidAt?' · paid '+esc(r.paidAt):'')+'</div>'+
+    (ticketText(r)?'<div class="tk">'+esc(ticketText(r))+'</div>':'')+
     (r.email?'<div class="ct"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></div>':'')+
     (r.phone?'<div class="ct"><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></div>':'')+
     (r.notes?'<div class="nt">'+esc(r.notes)+'</div>':'')+(r.adminNote?'<div class="an"><b>Our note</b>'+esc(r.adminNote)+'</div>':'')+'<div class="acts">'+a+'</div></div>';
 }
 
 /* ---- events actions ---- */
+var AGE_TIERS=[
+  {nb:'Voksen',en:'Adult',noteNb:'Fra fylte 12 år',noteEn:'Age 12 and over',price:''},
+  {nb:'Barn 5-12 år',en:'Child 5-12',noteNb:'Fra barnet fyller 5 til det fyller 12 år',noteEn:'From the 5th birthday until the child turns 12',price:''},
+  {nb:'Barn 0-5 år',en:'Child 0-5',noteNb:'Til barnet fyller 5 år',noteEn:'Until the child turns 5',price:0}
+];
+function tid(){ return 't'+Math.random().toString(36).slice(2,8); }
+function tierRow(t){
+  var d=document.createElement('div'); d.className='tier'; d.dataset.id=t.id||tid();
+  d.innerHTML='<div class="g"><div><label>Name (Norwegian)</label><input data-k="nb" required placeholder="Voksen"></div><div><label>Name (English)</label><input data-k="en" placeholder="Adult"></div></div>'+
+    '<div class="g3"><div><label>Age rule / note (Norwegian)</label><input data-k="noteNb" placeholder="Til barnet fyller 5 år"></div><div><label>Note (English)</label><input data-k="noteEn" placeholder="Until the child turns 5"></div>'+
+    '<div><label>Price €</label><input data-k="price" type="number" min="0" step="0.5" inputmode="decimal" required></div></div>'+
+    '<button type="button" class="x">Remove</button>';
+  ['nb','en','noteNb','noteEn','price'].forEach(function(k){ var v=t[k]; d.querySelector('[data-k='+k+']').value=(v==null?'':v); });
+  d.querySelector('.x').addEventListener('click',function(){ if($('e_tiers').children.length>1) d.remove(); else toast('An event needs at least one price'); });
+  $('e_tiers').appendChild(d);
+}
+function setTiers(list){ $('e_tiers').innerHTML=''; list.forEach(tierRow); }
+function readTiers(){
+  return [].map.call($('e_tiers').children,function(d){
+    var o={id:d.dataset.id}; ['nb','en','noteNb','noteEn','price'].forEach(function(k){o[k]=d.querySelector('[data-k='+k+']').value.trim()});
+    o.price=Number(String(o.price).replace(',','.'))||0; return o;
+  });
+}
+$('tAdd').addEventListener('click',function(){ tierRow({nb:'',en:'',noteNb:'',noteEn:'',price:''}); });
+$('tAge').addEventListener('click',function(){
+  var cur=readTiers(), adult=(cur[0]&&cur[0].price)||'';
+  setTiers(AGE_TIERS.map(function(t,i){ var o=Object.assign({},t); if(i===0&&adult!=='') o.price=adult; return o; }));
+});
 function openEditor(ev){
   EDIT=ev?ev.id:''; $('evdT').textContent=ev?'Edit event':'New event';
-  $('e_name').value=ev?ev.name:''; $('e_date').value=ev?ev.date:''; $('e_time').value=ev?ev.time:'';
+  $('e_name').value=ev?ev.name:''; $('e_nameEn').value=ev?(ev.nameEn||''):''; $('e_date').value=ev?ev.date:''; $('e_time').value=ev?ev.time:'';
   $('e_venue').value=ev?ev.venue:'C. Manises, 18, Plaza de Sol, 03580 Alfaz del Pi, Alicante';
-  $('e_price').value=ev?ev.price:''; $('e_cap').value=ev?ev.capacity:0; $('e_notes').value=ev?ev.notes:'';
+  $('e_desc').value=ev?(ev.desc||''):''; $('e_descEn').value=ev?(ev.descEn||''):'';
+  $('e_cap').value=ev?ev.capacity:0; $('e_notes').value=ev?ev.notes:'';
+  setTiers(ev?tiersOf(ev):AGE_TIERS);
   $('e_open').checked=false; $('e_openw').style.display=ev?'none':'flex';
   $('evd').showModal();
 }
 $('newEv').addEventListener('click',function(){openEditor(null)});
 $('evcancel').addEventListener('click',function(){$('evd').close()});
 $('evf').addEventListener('submit',function(e){
-  e.preventDefault(); $('evsave').disabled=true;
-  var o={id:EDIT,name:$('e_name').value,date:$('e_date').value,time:$('e_time').value,venue:$('e_venue').value,
-         price:$('e_price').value,capacity:$('e_cap').value,notes:$('e_notes').value,status:$('e_open').checked?'Open':'Draft'};
+  e.preventDefault();
+  var tiers=readTiers();
+  if(!tiers.length||tiers.some(function(t){return !t.nb})) return toast('Every price needs a name');
+  $('evsave').disabled=true;
+  var o={id:EDIT,name:$('e_name').value,nameEn:$('e_nameEn').value,date:$('e_date').value,time:$('e_time').value,venue:$('e_venue').value,
+         desc:$('e_desc').value,descEn:$('e_descEn').value,tiers:tiers,price:tiers[0].price,
+         capacity:$('e_cap').value,notes:$('e_notes').value,status:$('e_open').checked?'Open':'Draft'};
   call('adminSaveEvent',o).then(function(){ $('evd').close(); toast(EDIT?'Event updated':'Event created'); return load(); })
   .catch(fail).then(function(){$('evsave').disabled=false});
 });
@@ -412,20 +501,22 @@ function payMail(r, link, msg){
   var ev=evById(r.eventId)||{}, en=r.lang==='en', L=link||(en?'[PAYMENT LINK]':'[BETALINGSLENKE]');
   var first=String(r.name||'').trim().split(/\s+/)[0]||'';
   var subj, body;
+  var evn=en?(ev.nameEn||ev.name||'the event'):(ev.name||'arrangementet'), evd=ev.date?' ('+ev.date+')':'';
+  var tk=ticketText(r);
   if(en){
-    subj='Payment for '+(ev.name||'your booking')+' at Nordic Hub';
-    body='Hi '+first+'!\n\nThank you so much for booking the Christmas buffet at Nordic Hub. We look forward to seeing you!\n\n'+
-      'Booking ID: '+r.id+' · '+r.guests+' guests · '+r.amount+' EUR\n\n'+
-      'Here is the payment link for your seats:\n'+L+'\n\n'+
-      'Please pay by Saturday 21 November to confirm that you are coming. Your seats are reserved once we have received the payment.\n\n'+
+    subj='Payment for '+evn+' at Nordic Hub';
+    body='Hi '+first+'!\n\nThank you so much for booking '+evn+evd+' at Nordic Hub. We look forward to seeing you!\n\n'+
+      'Booking ID: '+r.id+' · '+(tk||r.guests+' guests')+' · '+r.amount+' EUR\n\n'+
+      'Here is the payment link for your booking:\n'+L+'\n\n'+
+      'Please pay as soon as you can, and no later than one week before the event. Your seats are reserved once we have received the payment.\n\n'+
       'If you have any questions or problems with the payment, please contact Nader Anouti directly on +46 70 402 21 16.\n\n'+
       (msg?msg+'\n\n':'')+'Best regards\nNordic Hub';
   } else {
-    subj='Betaling for '+(ev.name||'bestillingen')+' hos Nordic Hub';
-    body='Hei '+first+'!\n\nTusen takk for bestillingen til julebordet hos Nordic Hub. Vi gleder oss til å se dere!\n\n'+
-      'Bestillings-ID: '+r.id+' · '+r.guests+' gjester · '+r.amount+' EUR\n\n'+
-      'Her er betalingslenken for plassene deres:\n'+L+'\n\n'+
-      'Betal gjerne innen lørdag 21. november for å bekrefte at dere kommer. Plassene er reservert når betalingen er mottatt.\n\n'+
+    subj='Betaling for '+evn+' hos Nordic Hub';
+    body='Hei '+first+'!\n\nTusen takk for bestillingen til '+evn+evd+' hos Nordic Hub. Vi gleder oss til å se dere!\n\n'+
+      'Bestillings-ID: '+r.id+' · '+(tk||r.guests+' gjester')+' · '+r.amount+' EUR\n\n'+
+      'Her er betalingslenken for bestillingen:\n'+L+'\n\n'+
+      'Betal gjerne så snart som mulig, og senest én uke før arrangementet. Plassene er reservert når betalingen er mottatt.\n\n'+
       'Har dere spørsmål eller problemer med betalingen, ta gjerne direkte kontakt med Nader Anouti på +46 70 402 21 16.\n\n'+
       (msg?msg+'\n\n':'')+'Vennlig hilsen\nNordic Hub';
   }
@@ -450,24 +541,30 @@ function parseDisc(v, gross){
 }
 var BID='';
 function calcB(){
-  var ev=evById($('b_event').value)||{}, g=parseInt($('b_guests').value,10)||0, gross=g*(ev.price||0), d=parseDisc($('b_disc').value,gross);
-  $('b_calc').innerHTML=g+' × '+(ev.price||0)+' € = '+gross+' €'+(d?' &nbsp;−&nbsp; '+d+' € discount':'')+' &nbsp;→&nbsp; <b>'+(gross-d)+' € to pay</b>';
+  var ev=evById($('b_event').value)||{}, q=readQty($('b_tiers')), c=grossOf(ev,q), d=parseDisc($('b_disc').value,c.gross);
+  $('b_calc').innerHTML=(breakdown(ev,q)||'No tickets')+' = '+c.gross+' €'+(d?' &nbsp;−&nbsp; '+d+' € discount':'')+' &nbsp;→&nbsp; <b>'+(c.gross-d)+' € to pay</b> · '+c.guests+' guests';
 }
+function bTiers(qty){ qtyBox($('b_tiers'), evById($('b_event').value)||{}, qty||{}, calcB); calcB(); }
 function openBooking(id){
   var r=DATA.rows.filter(function(x){return x.id===id})[0]; if(!r) return;
   BID=id; $('b_id').textContent=r.id+' · booked '+r.ts+' · '+r.status;
-  $('b_name').value=r.name; $('b_email').value=r.email; $('b_phone').value=r.phone; $('b_guests').value=r.guests;
+  $('b_name').value=r.name; $('b_email').value=r.email; $('b_phone').value=r.phone;
   $('b_disc').value=r.discount||''; $('b_notes').value=r.notes||''; $('b_admin').value=r.adminNote||'';
-  $('b_event').innerHTML=DATA.events.slice().reverse().map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===r.eventId?' selected':'')+'>'+esc(e.name)+' · '+esc(e.date||'')+' ('+e.price+' €)</option>'}).join('');
-  calcB(); $('bd').showModal();
+  $('b_event').innerHTML=DATA.events.slice().reverse().map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===r.eventId?' selected':'')+'>'+esc(e.name)+' · '+esc(e.date||'')+'</option>'}).join('');
+  bTiers(qtyOfBooking(r, evById(r.eventId)||{})); $('bd').showModal();
 }
-['b_guests','b_disc','b_event'].forEach(function(k){$(k).addEventListener('input',calcB);$(k).addEventListener('change',calcB)});
+$('b_disc').addEventListener('input',calcB);
+$('b_event').addEventListener('change',function(){
+  var r=DATA.rows.filter(function(x){return x.id===BID})[0]||{}, g=0; (r.tickets||[]).forEach(function(x){g+=x.q}); g=g||r.guests||0;
+  var o={}; o[tiersOf(evById($('b_event').value))[0].id]=g; bTiers(o);
+});
 $('bcancel').addEventListener('click',function(){$('bd').close()});
 $('bf').addEventListener('submit',function(e){
   e.preventDefault(); $('bsave').disabled=true;
-  var ev=evById($('b_event').value)||{}, g=parseInt($('b_guests').value,10)||0;
-  var o={name:$('b_name').value,email:$('b_email').value,phone:$('b_phone').value,guests:g,eventId:$('b_event').value,
-         notes:$('b_notes').value,adminNote:$('b_admin').value,discount:parseDisc($('b_disc').value,g*(ev.price||0))};
+  var ev=evById($('b_event').value)||{}, q=readQty($('b_tiers')), c=grossOf(ev,q);
+  if(!c.guests){ $('bsave').disabled=false; return toast('Add at least one ticket'); }
+  var o={name:$('b_name').value,email:$('b_email').value,phone:$('b_phone').value,guests:c.guests,tickets:q,eventId:$('b_event').value,
+         notes:$('b_notes').value,adminNote:$('b_admin').value,discount:parseDisc($('b_disc').value,c.gross)};
   call('adminUpdateBooking',BID,o).then(function(){$('bd').close();toast('Booking updated');return load()}).catch(fail)
   .then(function(){$('bsave').disabled=false});
 });
@@ -508,7 +605,7 @@ function makePdf(ev){
   doc.setFont('helvetica','bold'); doc.text(tot,M,M+20.5); doc.line(M,M+23.5,W-M,M+23.5);
   var body=rows.map(function(r){
     var a=Number(r.amount)||0, pay=r.status==='Paid'?'PAID':(a<=0?'FREE':'UNPAID '+a+' €');
-    var notes=[r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('\n');
+    var notes=[ticketText(r)?'Tickets: '+ticketText(r):'', r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('\n');
     return ['', String(r.name||'').replace(/^'/,''), String(r.guests||''), pay, String(r.phone||'').replace(/^'/,''), notes];
   });
   doc.autoTable({
@@ -545,11 +642,16 @@ $('evsel').addEventListener('change',function(e){CUR=e.target.value;renderBookin
 $('af').addEventListener('submit',function(e){
   e.preventDefault();
   if(!CUR) return toast('Create an event first');
-  var evc=evById(CUR)||{}, gg=parseInt($('ag').value,10)||0;
-  var o={eventId:CUR,name:$('an').value,guests:$('ag').value,phone:$('ap').value,email:$('ae').value,notes:$('ano').value,paid:$('apd').checked,
-         discount:parseDisc($('adisc').value,gg*(evc.price||0)),adminNote:$('aadm').value};
-  call('adminAdd',o).then(function(){$('af').reset();toast('Booking saved');return load()}).catch(fail);
+  var evc=evById(CUR)||{}, q=readQty($('a_tiers')), c=grossOf(evc,q);
+  if(!c.guests) return toast('Add at least one ticket');
+  var o={eventId:CUR,name:$('an').value,guests:c.guests,tickets:q,phone:$('ap').value,email:$('ae').value,notes:$('ano').value,paid:$('apd').checked,
+         discount:parseDisc($('adisc').value,c.gross),adminNote:$('aadm').value};
+  call('adminAdd',o).then(function(){$('af').reset();aTiers();toast('Booking saved');return load()}).catch(fail);
 });
+function aCalc(){ var ev=evById(CUR)||{}, q=readQty($('a_tiers')), c=grossOf(ev,q), d=parseDisc($('adisc').value,c.gross);
+  $('a_calc').innerHTML=c.guests?(breakdown(ev,q)+' = '+c.gross+' €'+(d?' − '+d+' € discount':'')+' → <b>'+(c.gross-d)+' €</b>'):'Enter the number of tickets above.'; }
+function aTiers(){ qtyBox($('a_tiers'), evById(CUR)||{}, {}, aCalc); aCalc(); }
+$('adisc').addEventListener('input',aCalc);
 $('lf').addEventListener('submit',login); $('lb').addEventListener('click',login);
 $('logout').addEventListener('click',function(){logout()});
 $('refresh').addEventListener('click',function(){load().then(function(){toast('Refreshed')})});
