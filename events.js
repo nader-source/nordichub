@@ -76,7 +76,7 @@
   function buildPick() {
     var box = $('evpick'); if (!box) return;
     if (!EVENTS.length) {
-      var f = $('fields'); if (f) f.innerHTML = '<p style="padding:8px 0;color:var(--muted)">' + esc(T.none) + '</p>';
+      var bk = $('book'); if (bk) bk.style.display = 'none';
       var st = $('sticky'); if (st) st.style.display = 'none';
       return;
     }
