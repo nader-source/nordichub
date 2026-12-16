@@ -134,10 +134,19 @@
     renderTickets();
   });
 
+  /* direct booking link: ?event=EV-XXXX preselects the event and jumps to the form */
+  function deepLink() {
+    var m = /[?&]event=([^&#]+)/.exec(location.search); if (!m) return;
+    var id = decodeURIComponent(m[1]);
+    if (!EVENTS.some(function (e) { return e.id === id; })) return;
+    select(id);
+    var bk = $('book'); if (bk) setTimeout(function () { bk.scrollIntoView({ behavior: 'smooth' }); }, 150);
+  }
+
   window.NH = {
     ready: !API ? Promise.resolve([]) : post({ action: 'publicEvents' }).then(function (j) {
       EVENTS = (j && j.ok && j.result) || [];
-      renderList(); buildPick();
+      renderList(); buildPick(); deepLink();
       return EVENTS;
     }).catch(function () { EVENTS = []; renderList(); buildPick(); return []; }),
     submit: function (d) {

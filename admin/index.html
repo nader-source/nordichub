@@ -354,6 +354,7 @@ function evCard(ev){
   if(ev.status==='Closed')a+='<button class="btn o sm" data-ea="open" data-id="'+esc(ev.id)+'">Reopen</button>';
   a+='<button class="btn o sm" data-ea="edit" data-id="'+esc(ev.id)+'">Edit</button>';
   a+='<button class="btn o sm" data-ea="view" data-id="'+esc(ev.id)+'">Bookings</button>';
+  a+='<button class="btn o sm" data-ea="link" data-id="'+esc(ev.id)+'">Copy booking link</button>';
   var cap = ev.capacity>0 ? ' / '+ev.capacity : '';
   return '<div class="card"><div class="h"><div><div class="nm">'+esc(ev.name)+'</div><div class="meta">'+esc(when(ev)||'No date set')+
     (ev.venue?' · '+esc(ev.venue):'')+'</div></div>'+pill(ev.status)+'</div>'+
@@ -475,6 +476,9 @@ document.addEventListener('click',function(e){
   var id=t.dataset.id;
   if(t.dataset.ea){
     var ev=evById(id), a=t.dataset.ea;
+    if(a==='link'){ var u='https://nordichub.es/booking/?event='+encodeURIComponent(id);
+      (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied: '+u)}).catch(function(){window.prompt('Booking link',u)});
+      if(ev.status!=='Open') setTimeout(function(){toast('Note: the event must be Open for the link to work')},2400); return; }
     if(a==='edit') openEditor(ev);
     else if(a==='view'){ CUR=id; renderBookings(); document.querySelector('[data-tab=bookings]').click(); }
     else if(a==='open') ask('Open "'+ev.name+'"?','It will appear in the booking form right away.',function(){setEv(id,'Open','Event is open for booking')});
