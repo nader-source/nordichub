@@ -59,6 +59,11 @@ label.f{display:block;font-family:Jost,sans-serif;font-size:.72rem;letter-spacin
 .empty{text-align:center;color:var(--muted);padding:32px 0}
 .sec{font-family:Jost,sans-serif;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
 
+.tstats{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 12px}
+.tstats .t{flex:1 1 90px;border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:#fff}
+.tstats .t b{font:500 1.4rem Jost,sans-serif;display:block}
+.tstats .t span{font-size:.8rem;color:var(--muted)}
+.tcount{font-size:.86rem;margin-top:6px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 @media(min-width:620px){.stats{grid-template-columns:repeat(3,1fr)}}
 .stat{background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px 14px}
@@ -179,6 +184,7 @@ dialog.wide form>*,.tier>*,.tier .g>*,.tier .g3>*,.grid2>*{min-width:0}
       <label class="f" for="evsel">Event</label>
       <div style="display:flex;gap:8px"><select id="evsel" style="flex:1"></select><button class="btn o sm" id="printBtn" type="button" style="min-height:46px">Guest list PDF</button></div>
       <div class="stats" id="stats"></div>
+      <div class="tstats" id="tstats"></div>
       <div class="bar"><i id="bar"></i></div>
       <div class="barl" id="barl"></div>
 
@@ -344,6 +350,19 @@ function breakdown(ev, qty){
   return tiersOf(ev).filter(function(t){return qty[t.id]}).map(function(t){return qty[t.id]+' × '+esc(t.nb||t.en)+' ('+(Number(t.price)||0)+' €)'}).join(' + ');
 }
 
+/* guests per ticket type for one event (cancelled bookings excluded) */
+function tierCounts(ev){
+  var list=tiersOf(ev), m={};
+  list.forEach(function(t){ m[t.id]={name:t.nb||t.en,q:0,paid:0}; });
+  DATA.rows.forEach(function(r){
+    if(r.eventId!==ev.id||r.status==='Cancelled') return;
+    var q=qtyOfBooking(r,ev);
+    Object.keys(q).forEach(function(id){ if(m[id]){ m[id].q+=q[id]; if(r.status==='Paid') m[id].paid+=q[id]; } });
+  });
+  return list.map(function(t){ return m[t.id]; });
+}
+function tierLine(ev){ var c=tierCounts(ev); return c.length>1 ? c.map(function(x){return x.q+' '+x.name}).join(' · ') : ''; }
+
 /* ---- render ---- */
 function render(){ renderEvents(); renderBookings(); }
 
@@ -360,7 +379,7 @@ function evCard(ev){
     (ev.venue?' · '+esc(ev.venue):'')+'</div></div>'+pill(ev.status)+'</div>'+
     '<div class="mini"><span>'+priceText(ev)+'</span><span><b>'+(s.guests||0)+cap+'</b> guests</span>'+
     '<span><b>'+(s.bookings||0)+'</b> bookings</span><span><b>'+(s.paid||0)+' €</b> paid</span><span><b>'+(s.unpaid||0)+' €</b> outstanding</span></div>'+
-    (ev.notes?'<div class="nt">'+esc(ev.notes)+'</div>':'')+'<div class="acts">'+a+'</div></div>';
+    (tierLine(ev)?'<div class="tcount">'+esc(tierLine(ev))+'</div>':'')+(ev.notes?'<div class="nt">'+esc(ev.notes)+'</div>':'')+'<div class="acts">'+a+'</div></div>';
 }
 function renderEvents(){
   ['Open','Draft','Closed'].forEach(function(st){
@@ -379,6 +398,8 @@ function renderBookings(){
   var cards=[['Bookings',s.bookings||0,''],['Guests',(s.guests||0)+(cap?' / '+cap:''),''],['Paid guests',s.paidGuests||0,''],
              ['Paid (€)',s.paid||0,''],['Outstanding (€)',s.unpaid||0,'hl'],cap?['Seats left',cap-(s.guests||0),'']:['Total (€)',(s.paid||0)+(s.unpaid||0),'']];
   $('stats').innerHTML=cards.map(function(c){return '<div class="stat '+c[2]+'"><div class="n">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>'}).join('');
+  var tc=ev.id?tierCounts(ev):[];
+  $('tstats').innerHTML=tc.length>1?tc.map(function(x){return '<div class="t"><b>'+x.q+'</b>'+esc(x.name)+'<br><span>'+x.paid+' paid</span></div>'}).join(''):'';
   var pct=s.guests?Math.round(100*s.paidGuests/s.guests):0;
   $('bar').style.width=pct+'%';
   $('barl').textContent=(s.paidGuests||0)+' of '+(s.guests||0)+' guests have paid ('+pct+'%)'+(s.cancelled?' · '+s.cancelled+' cancelled':'');
@@ -608,14 +629,16 @@ function makePdf(ev){
   doc.setTextColor(0); doc.setFontSize(10);
   var tot='Bookings: '+rows.length+'     Guests: '+(paidG+unpaidG)+'     Paid guests: '+paidG+'     Unpaid guests: '+unpaidG+'     Outstanding: '+owed+' €';
   doc.setDrawColor(0); doc.setLineWidth(.3); doc.line(M,M+15,W-M,M+15);
-  doc.setFont('helvetica','bold'); doc.text(tot,M,M+20.5); doc.line(M,M+23.5,W-M,M+23.5);
+  doc.setFont('helvetica','bold'); doc.text(tot,M,M+20.5); var tl=tierCounts(ev).filter(function(x){return x.q}); if(tierCounts(ev).length>1&&tl.length){ doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.text(tl.map(function(x){return x.q+' × '+x.name}).join('     '),M,M+28.5); }
+  var Y0=(tierCounts(ev).length>1&&tl.length)?M+32:M+27;
+  doc.line(M,M+23.5,W-M,M+23.5);
   var body=rows.map(function(r){
     var a=Number(r.amount)||0, pay=r.status==='Paid'?'PAID':(a<=0?'FREE':'UNPAID '+a+' €');
     var notes=[ticketText(r)?'Tickets: '+ticketText(r):'', r.notes?'Guest: '+r.notes:'', r.adminNote?'Our note: '+r.adminNote:'', r.discount?'Discount: '+r.discount+' €':''].filter(Boolean).join('\n');
     return ['', String(r.name||'').replace(/^'/,''), String(r.guests||''), pay, String(r.phone||'').replace(/^'/,''), notes];
   });
   doc.autoTable({
-    startY:M+27, margin:{top:M+8,left:M,right:M,bottom:16},
+    startY:Y0, margin:{top:M+8,left:M,right:M,bottom:16},
     head:[['IN','NAME','GUESTS','PAYMENT','PHONE','NOTES']], body:body,
     showHead:'everyPage', rowPageBreak:'avoid', theme:'plain',
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:2.6,bottom:2.6,left:1.5,right:1.5},valign:'top',textColor:0,lineColor:170,overflow:'linebreak'},
